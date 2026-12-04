@@ -24,7 +24,7 @@ Configure these four required environment variables:
 | `STELLAR_SECRET_KEY` | Secret seed (`S...`) of a funded, oracle-authorized Testnet account |
 | `ORACLE_ADDRESS` | Default oracle contract address |
 | `ASSETS` | JSON array of asset mappings, shown below |
-| `CRON_TOKEN` | Random bearer token, at least 32 characters, for the external scheduler |
+| `API_TOKEN` | Random bearer token, at least 32 characters, required for `POST /refresh` |
 
 `STELLAR_SECRET_KEY` is deliberately blank in the local `.env`. Set it securely
 in your deployment's secret manager; don't send it in chat or commit it. The
@@ -116,18 +116,17 @@ Assets update sequentially, with one result and hash per asset. Batches are
 failure makes the overall result fail, while remaining valid assets are attempted.
 Global configuration/network/provider errors stop the batch before submissions.
 
-**External cron configuration**, every 30 minutes:
+**Manually refresh all configured assets** with one authenticated request:
 
-- Schedule: `*/30 * * * *`
-- Method: `POST`
-- URL: `https://YOUR_DEPLOYED_HOST/refresh`
-- Header: `Authorization: Bearer <your CRON_TOKEN>`
-- Body: empty
-- Response timeout: allow the full batch duration plus RPC overhead if supported
+```sh
+curl -X POST https://YOUR_HOST/refresh \
+  -H "Authorization: Bearer YOUR_API_TOKEN"
+```
 
-The HTTP endpoint accepts no caller-supplied asset/price parameters. `200` means
-all assets verified; `401` means invalid token; `409` means another batch is
-running; `502` means total or partial failure. Response example:
+The request body must be empty. It refreshes every asset in `ASSETS`; no
+scheduler is required. `200` means all assets verified; `401` means
+the token is invalid; `409` means another batch is running; `502` means refresh
+failure. Response example:
 
 ```json
 {"ok":true,"results":[{"asset":"USTRY","ok":true,"tx":"<hash>","raw":"<live scaled price>","providerUpdatedAt":1796299909}]}
@@ -139,11 +138,9 @@ separate manual processes, or overlapping deployments require an external shared
 lock/queue before sharing the account. Use a persistent Node service with enough
 request runtime, not a short-lived static/serverless handler. If the caller
 disconnects, the batch continues while the service remains alive. Monitor logs
-and hashes before retrying. No public deployment or cron schedule is installed.
+and hashes before retrying.
 
-For manual execution on the deployment host, use `npm run refresh` without an
-active HTTP batch. The legacy filename is retained but updates all configured
-assets. Tests use generated throwaway keys and mocked RPC, never real credentials:
+Tests use generated throwaway keys and mocked RPC, never real credentials:
 
 ```sh
 npm test

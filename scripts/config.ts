@@ -10,7 +10,7 @@ export type Settings = {
   secretKey: string; rpc: string; freshness: number; httpTimeout: number; runTimeout: number;
   cgBase: string; cgKey: string; cgHeader: string; maxAge: number; assets: Asset[];
 };
-const KEYS = ['STELLAR_SECRET_KEY', 'ORACLE_ADDRESS', 'ASSETS', 'CRON_TOKEN', 'PORT',
+const KEYS = ['STELLAR_SECRET_KEY', 'ORACLE_ADDRESS', 'ASSETS', 'API_TOKEN', 'PORT',
   'STELLAR_RPC_URL', 'COINGECKO_PLAN', 'COINGECKO_API_KEY', 'COINGECKO_MAX_AGE_SECONDS', 'RUN_TIMEOUT_SECONDS'];
 
 export function environment(): Record<string, string> {

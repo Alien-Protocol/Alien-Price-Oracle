@@ -9,7 +9,7 @@ import type { BatchResult } from './refresh-ustry-testnet.ts';
 type Runner = () => Promise<BatchResult>;
 export function makeServer(token: string, runner: Runner = runBatch) {
   if (token.length < 32 || token.startsWith('replace-')) {
-    throw new RefreshError('config: CRON_TOKEN must be at least 32 characters and must not start with replace-');
+    throw new RefreshError('config: API_TOKEN must be at least 32 characters and must not start with replace-');
   }
   const expected = createHash('sha256').update(`Bearer ${token}`).digest();
   let busy = false;
@@ -48,7 +48,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (!Number.isInteger(port) || port < 1 || port > 65535) {
       throw new RefreshError('config: PORT must be an integer from 1 to 65535');
     }
-    const server = makeServer(config.CRON_TOKEN ?? '');
+    const server = makeServer(config.API_TOKEN ?? '');
     server.on('error', () => { log('FAIL HTTP server could not listen'); process.exitCode = 1; });
     server.listen(port, '0.0.0.0', () => log('READY authenticated POST /refresh'));
   } catch (error) {

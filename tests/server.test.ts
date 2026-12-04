@@ -39,7 +39,7 @@ test('HTTP authentication, fixed request shape, overlap, and results', async () 
   }
 });
 
-test('rejects placeholder cron tokens with a safe configuration error', () => {
-  assert.throws(() => makeServer('short'), /CRON_TOKEN/);
-  assert.throws(() => makeServer('replace-'.padEnd(40, 'x')), /CRON_TOKEN/);
+test('rejects placeholder API tokens with a safe configuration error', () => {
+  assert.throws(() => makeServer('short'), /API_TOKEN/);
+  assert.throws(() => makeServer('replace-'.padEnd(40, 'x')), /API_TOKEN/);
 });
