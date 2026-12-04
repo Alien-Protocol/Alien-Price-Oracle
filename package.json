@@ -1,0 +1,17 @@
+{
+  "name": "stellar-coingecko-oracle-updater",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "node scripts/server.ts",
+    "refresh": "node scripts/refresh-ustry-testnet.ts",
+    "test": "node --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0"
+  }
+}

@@ -1,0 +1,7 @@
+# Only application sources and the locked manifest enter the build context.
+**
+!Dockerfile
+!package.json
+!package-lock.json
+!scripts/
+!scripts/**

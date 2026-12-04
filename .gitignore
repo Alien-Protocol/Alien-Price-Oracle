@@ -1,0 +1,10 @@
+.runtime/
+__pycache__/
+/target/
+node_modules/
+.env
+.env.*
+!.env.example
+# Local Stellar identity stores must never be committed.
+.stellar/
+.soroban/
