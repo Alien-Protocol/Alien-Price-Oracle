@@ -40,14 +40,15 @@ export class Refresh {
   }
   async run(): Promise<BatchResult> {
     await this.oracle.checkNetwork();
-    const checked = new Set<string>();
+    const thresholds = new Map<string, number>();
     for (const asset of this.settings.assets) {
       this.remaining();
-      if (!checked.has(asset.oracle)) {
-        if (Number(await this.oracle.read(asset, 'get_staleness_threshold')) !== this.settings.freshness) {
-          throw new RefreshError('freshness: oracle threshold must be 3600 seconds');
+      if (!thresholds.has(asset.oracle)) {
+        const threshold = Number(await this.oracle.read(asset, 'get_staleness_threshold'));
+        if (!Number.isSafeInteger(threshold) || threshold < 1) {
+          throw new RefreshError('freshness: oracle threshold must be a positive integer');
         }
-        checked.add(asset.oracle);
+        thresholds.set(asset.oracle, threshold);
       }
     }
     const prices = await this.prices();
@@ -64,7 +65,8 @@ export class Refresh {
           log(`SIGNING testnet asset=${asset.name} source=coingecko raw=${price.raw} decimals=${asset.decimals} provider_updated_at=${price.updatedAt} timestamp=${timestamp} tx=${tx}`);
         });
         const quote = await this.oracle.read(asset, 'get_price_or_fail', { asset: asset.token });
-        const age = verifyQuote(quote, timestamp, await this.oracle.latestTime(), price.raw, this.settings.freshness);
+        const freshness = Math.min(this.settings.freshness, thresholds.get(asset.oracle)!);
+        const age = verifyQuote(quote, timestamp, await this.oracle.latestTime(), price.raw, freshness);
         if (!tx) throw new RefreshError('verification: missing transaction hash');
         results.push({ asset: asset.name, ok: true, tx, raw: price.raw, providerUpdatedAt: price.updatedAt });
         log(`OK testnet asset=${asset.name} source=coingecko raw=${price.raw} age=${age}s tx=${tx}`);

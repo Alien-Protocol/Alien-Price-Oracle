@@ -22,3 +22,13 @@ test('rejects non-Testnet RPC before contract reads or writes', async () => {
   sdk.read = async () => assert.fail('must not read the oracle');
   await assert.rejects(() => new Refresh(settings(), sdk).run(), /not Testnet/);
 });
+
+test('rejects an invalid oracle threshold before fetching prices', async () => {
+  const config = settings();
+  const sdk = new StellarOracle(config);
+  sdk.checkNetwork = async () => {};
+  sdk.read = async () => 0n;
+  const refresh = new Refresh(config, sdk);
+  refresh.prices = async () => assert.fail('must not fetch prices');
+  await assert.rejects(() => refresh.run(), /positive integer/);
+});

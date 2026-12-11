@@ -93,7 +93,7 @@ function fakeRefresh(prices: any) {
     onHash(String(writes.length).repeat(64));
   };
   sdk.read = async (asset, name) => {
-    if (name === 'get_staleness_threshold') return 3600n;
+    if (name === 'get_staleness_threshold') return 43200n;
     const write = writes.find(w => w.token === asset.token)!;
     return { price: BigInt(write.price), timestamp: BigInt(write.timestamp) };
   };

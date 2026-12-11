@@ -70,10 +70,11 @@ outer quotes in a deployment dashboard's variable value.
 - Optional `oracle` overrides `ORACLE_ADDRESS` for that individual asset.
 
 All oracles must support `set_price`, `get_price_or_fail`, and
-`get_staleness_threshold`, authorize the signing account, and have the expected
-3600-second threshold. The SDK fetches the deployed contract specification and
-encodes arguments by name, so argument order is not guessed. Up to 100 assets
-are accepted. Edits are loaded per batch; hosting platforms may require a restart
+`get_staleness_threshold`, authorize the signing account, and report a positive
+threshold. The updater verifies quotes against the shorter of the oracle's
+threshold and its own 3600-second limit. The SDK fetches the deployed contract
+specification and encodes arguments by name, so argument order is not guessed.
+Up to 100 assets are accepted. Edits are loaded per batch; hosting platforms may require a restart
 to apply changed environment variables.
 
 Optional configuration is intentionally small:
