@@ -87,6 +87,7 @@ Optional configuration is intentionally small:
 | `STELLAR_RPC_URL` | `https://soroban-testnet.stellar.org` |
 | `COINGECKO_MAX_AGE_SECONDS` | `900` |
 | `RUN_TIMEOUT_SECONDS` | `1500` (25 minutes) |
+| `MAX_TX_FEE_XLM` | `10` (integer, 1–100; per transaction) |
 
 CoinGecko endpoint and authentication header are selected from the plan. API
 keys go in headers, not URLs. If you set an API key, select `demo` or `pro`
@@ -106,7 +107,7 @@ results retain CoinGecko's separate source update timestamp.
 For each valid quote, the SDK loads the source account, simulates/prepares the
 transaction, signs with the private key, submits, waits for confirmation, then
 verifies the stored price and timestamp using `get_price_or_fail`. Transactions
-have 120-second timebounds and a 1 XLM maximum simulated fee. RPC/provider
+have 120-second timebounds and a configurable 10 XLM maximum simulated fee. RPC/provider
 requests time out after 25 seconds; confirmation polling lasts up to 120 seconds.
 The total budget stops new work when exhausted, while an in-flight RPC can take
 up to its own timeout to finish. A timed-out submission may still land; inspect

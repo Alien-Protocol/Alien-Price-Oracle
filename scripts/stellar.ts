@@ -6,10 +6,12 @@ import type { Asset, Settings } from './config.ts';
 export class StellarOracle {
   server: rpc.Server;
   signer: Keypair;
+  maxTxFeeXlm: number;
   specs = new Map<string, contract.Spec>();
   constructor(settings: Settings) {
     this.server = new rpc.Server(settings.rpc, { timeout: settings.httpTimeout * 1000 });
     this.signer = Keypair.fromSecret(settings.secretKey);
+    this.maxTxFeeXlm = settings.maxTxFeeXlm;
   }
   async checkNetwork(): Promise<void> {
     if ((await this.server.getNetwork()).passphrase !== PASSPHRASE) throw new RefreshError('network: RPC is not Testnet');
@@ -45,7 +47,11 @@ export class StellarOracle {
       asset: asset.token, caller: this.signer.publicKey(), price: BigInt(price), timestamp: BigInt(timestamp),
     });
     const tx = await this.server.prepareTransaction(raw);
-    if (BigInt(tx.fee) > 10_000_000n) throw new RefreshError('transaction: simulated fee exceeds 1 XLM limit');
+    const fee = BigInt(tx.fee);
+    if (fee > BigInt(this.maxTxFeeXlm) * 10_000_000n) {
+      const xlm = `${fee / 10_000_000n}.${String(fee % 10_000_000n).padStart(7, '0')}`;
+      throw new RefreshError(`transaction: simulated fee ${xlm} XLM exceeds ${this.maxTxFeeXlm} XLM limit`);
+    }
     if (Date.now() >= deadline) throw new RefreshError('batch: deadline reached before signing');
     tx.sign(this.signer);
     const hash = Buffer.from(tx.hash()).toString('hex');

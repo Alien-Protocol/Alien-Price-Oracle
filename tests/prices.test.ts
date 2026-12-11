@@ -11,6 +11,10 @@ test('JSON asset array replaces machine-specific config and rejects invalid entr
   assert.equal(config.assets.length, 2);
   assert.equal(config.assets[1].coinId, 'bitcoin');
   assert.equal(config.assets[1].decimals, 8);
+  assert.equal(config.maxTxFeeXlm, 10);
+  assert.equal(settings({ MAX_TX_FEE_XLM: '20' }).maxTxFeeXlm, 20);
+  assert.throws(() => settings({ MAX_TX_FEE_XLM: '0' }), /numeric setting/);
+  assert.throws(() => settings({ MAX_TX_FEE_XLM: '101' }), /numeric setting/);
   assert.throws(() => settings({ STELLAR_SECRET_KEY: '' }), /STELLAR_SECRET_KEY/);
   assert.throws(() => settings({ STELLAR_CLI: '/path' }), /unsupported/);
   assert.throws(() => settings({ ASSETS: JSON.stringify([asset, asset]) }), /unique/);

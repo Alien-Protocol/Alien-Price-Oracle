@@ -7,11 +7,11 @@ export const PASSPHRASE = Networks.TESTNET;
 export class RefreshError extends Error {}
 export type Asset = { name: string; token: string; coinId: string; decimals: number; oracle: string };
 export type Settings = {
-  secretKey: string; rpc: string; freshness: number; httpTimeout: number; runTimeout: number;
+  secretKey: string; rpc: string; freshness: number; httpTimeout: number; runTimeout: number; maxTxFeeXlm: number;
   cgBase: string; cgKey: string; cgHeader: string; maxAge: number; assets: Asset[];
 };
 const KEYS = ['STELLAR_SECRET_KEY', 'ORACLE_ADDRESS', 'ASSETS', 'API_TOKEN', 'PORT',
-  'STELLAR_RPC_URL', 'COINGECKO_PLAN', 'COINGECKO_API_KEY', 'COINGECKO_MAX_AGE_SECONDS', 'RUN_TIMEOUT_SECONDS'];
+  'STELLAR_RPC_URL', 'COINGECKO_PLAN', 'COINGECKO_API_KEY', 'COINGECKO_MAX_AGE_SECONDS', 'RUN_TIMEOUT_SECONDS', 'MAX_TX_FEE_XLM'];
 
 export function environment(): Record<string, string> {
   const path = fileURLToPath(new URL('../.env', import.meta.url));
@@ -70,6 +70,7 @@ export function settingsFromValues(v: Record<string, string>): Settings {
   return {
     secretKey, rpc, assets, freshness: 3600, httpTimeout: 25,
     runTimeout: positive(v.RUN_TIMEOUT_SECONDS, 1500, 86400),
+    maxTxFeeXlm: positive(v.MAX_TX_FEE_XLM, 10, 100),
     maxAge: positive(v.COINGECKO_MAX_AGE_SECONDS, 900, 86400),
     cgBase: plan === 'pro' ? 'https://pro-api.coingecko.com/api/v3' : 'https://api.coingecko.com/api/v3',
     cgKey, cgHeader: plan === 'pro' ? 'x-cg-pro-api-key' : 'x-cg-demo-api-key',

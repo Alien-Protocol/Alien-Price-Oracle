@@ -16,7 +16,10 @@ function sdkFixture() {
 test('SDK encodes deployed argument order, signs with the private key, and confirms submission', async () => {
   const sdk = sdkFixture();
   let hash: string | undefined;
-  sdk.server.prepareTransaction = async tx => tx as any; // RPC simulated; real SDK envelope/signing.
+  sdk.server.prepareTransaction = async tx => {
+    Object.defineProperty(tx, 'fee', { value: '20000000' }); // Simulate a 2 XLM resource fee.
+    return tx as any;
+  }; // RPC simulated; real SDK envelope/signing.
   sdk.server.sendTransaction = async (tx: any) => {
     assert.equal(tx.source, signer.publicKey());
     assert.equal(tx.sequence, '124');
@@ -47,4 +50,14 @@ test('expired batch cannot sign or send another transaction', async () => {
   sdk.server.prepareTransaction = async tx => tx as any;
   sdk.server.sendTransaction = async () => assert.fail('must not submit');
   await assert.rejects(() => sdk.write(settings().assets[0], '100', 1234, 0, () => assert.fail('must not sign')), /deadline/);
+});
+
+test('fee cap rejects an expensive simulation and reports its fee', async () => {
+  const sdk = sdkFixture();
+  sdk.server.prepareTransaction = async () => ({ fee: '100000001' }) as any;
+  sdk.server.sendTransaction = async () => assert.fail('must not submit');
+  await assert.rejects(
+    () => sdk.write(settings().assets[0], '100', 1234, Date.now() + 10000, () => assert.fail('must not sign')),
+    /10\.0000001 XLM exceeds 10 XLM limit/,
+  );
 });
